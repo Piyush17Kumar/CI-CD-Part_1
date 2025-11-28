@@ -1,0 +1,29 @@
+name: Deploy to Local Kubernetes
+
+on:
+  push:
+    branches: ["master"]
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create namespace (ignore if already exists)
+        run: |
+          kubectl get ns fastapi || kubectl create ns fastapi
+
+      - name: Apply Deployment
+        run: kubectl apply -f k8s-manifests/deployment.yaml -n fastapi
+
+      - name: Apply Service
+        run: kubectl apply -f k8s-manifests/service.yaml -n fastapi
+
+      - name: Apply Ingress
+        run: kubectl apply -f k8s-manifests/ingress.yaml -n fastapi
+
+      - name: Show Status
+        run: kubectl get all -n fastapi
